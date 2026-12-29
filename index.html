@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>The Gagamba</title>
+<meta name="description" content="Filipino spider battles on a bamboo stick. Play free in your browser.">
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;height:100%;background:#060b14;overflow:hidden;color:#e9dcc0;font-family:Georgia,"Times New Roman",serif}
+canvas{display:block;width:100vw;height:100vh;height:100dvh;outline:none;touch-action:none}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(circle at 50% 42%,#16283f,#060b14 68%);transition:opacity .5s}
+#load.done{opacity:0;pointer-events:none}
+h1{margin:0;font-size:clamp(30px,7vw,68px);letter-spacing:.08em;font-weight:500;color:#f6dfa4;text-align:center}
+#track{width:min(420px,72vw);height:6px;border:1px solid #8a6d35;background:#03060b}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#0f6f74,#2ad3c4)}
+#note{margin:0;font:16px/1.5 system-ui,sans-serif;color:#aab4c0;text-align:center;padding:0 24px;max-width:460px}
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="load"><h1>THE GAGAMBA</h1><div id="track" role="progressbar" aria-label="Loading"><div id="bar"></div></div><p id="note">Loading the arena</p></div>
+<script src="Build/Web.loader.js"></script>
+<script>
+const note=document.getElementById("note"),bar=document.getElementById("bar"),load=document.getElementById("load");
+createUnityInstance(document.getElementById("unity-canvas"),{
+  dataUrl:"Build/Web.data.unityweb",
+  frameworkUrl:"Build/Web.framework.js.unityweb",
+  codeUrl:"Build/Web.wasm.unityweb",
+  streamingAssetsUrl:"StreamingAssets",
+  companyName:"Gagamba",
+  productName:"THE-GAGAMBA",
+  productVersion:"1.0",
+  // Phones render at a lower density to stay smooth.
+  devicePixelRatio:Math.min(window.devicePixelRatio||1,/Mobi|Android|iPhone|iPad/.test(navigator.userAgent)?1.25:2)
+},p=>{bar.style.width=100*p+"%"}).then(()=>load.classList.add("done"))
+ .catch(e=>{note.textContent="The game could not start. Update your browser or try Chrome, Edge or Firefox on a computer. "+e});
+</script>
+</body>
+</html>
