@@ -15,25 +15,67 @@ h1{margin:0;font-size:clamp(30px,7vw,68px);letter-spacing:.08em;font-weight:500;
 #track{width:min(420px,72vw);height:6px;border:1px solid #8a6d35;background:#03060b}
 #bar{height:100%;width:0;background:linear-gradient(90deg,#0f6f74,#2ad3c4)}
 #note{margin:0;font:16px/1.5 system-ui,sans-serif;color:#aab4c0;text-align:center;padding:0 24px;max-width:460px}
+.phone canvas{position:fixed;left:0;top:0;transform-origin:0 0}
+#safe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#play{display:none;border:1px solid #2ad3c4;background:#0f6f74;color:#fff;font:500 22px Georgia,serif;letter-spacing:.06em;padding:16px 44px}
+.ready #play{display:block}.ready #track{display:none}
+html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
 <canvas id="unity-canvas" tabindex="-1"></canvas>
-<div id="load"><h1>GAGAMBUILD</h1><div id="track" role="progressbar" aria-label="Loading"><div id="bar"></div></div><p id="note">Loading the arena</p></div>
-<script src="Build/Web.loader.js?v=202612291430"></script>
+<div id="load"><h1>GAGAMBUILD</h1><div id="track" role="progressbar" aria-label="Loading"><div id="bar"></div></div><p id="note">Loading the arena</p><button id="play">TAP TO PLAY</button></div>
+<div id="safe"></div>
+<script src="Build/Web.loader.js?v=202612291715"></script>
 <script>
-const note=document.getElementById("note"),bar=document.getElementById("bar"),load=document.getElementById("load");
-createUnityInstance(document.getElementById("unity-canvas"),{
-  dataUrl:"Build/Web.data.unityweb?v=202612291430",
-  frameworkUrl:"Build/Web.framework.js.unityweb?v=202612291430",
-  codeUrl:"Build/Web.wasm.unityweb?v=202612291430",
+const note=document.getElementById("note"),bar=document.getElementById("bar"),load=document.getElementById("load"),canvas=document.getElementById("unity-canvas");
+const phone=/Mobi|Android|iPhone|iPod/.test(navigator.userAgent)&&Math.min(screen.width,screen.height)<600;
+let turned=false;
+// The game is always played sideways. On a phone held upright the picture is turned, even when its rotation is locked.
+function fit(){
+  if(document.activeElement&&document.activeElement.tagName=="INPUT")return;
+  const p=getComputedStyle(document.getElementById("safe")),t=parseFloat(p.paddingTop)||0,r=parseFloat(p.paddingRight)||0,b=parseFloat(p.paddingBottom)||0,l=parseFloat(p.paddingLeft)||0,W=innerWidth,H=innerHeight;
+  turned=H>W;
+  const w=turned?H-t-b:W-l-r,h=turned?W:H;
+  canvas.style.width=w+"px";canvas.style.height=h+"px";
+  canvas.style.transform=turned?`translate(${W}px,${t}px) rotate(90deg)`:`translate(${l}px,0)`;
+}
+if(phone){
+  document.body.classList.add("phone");fit();
+  addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,250));
+  // The game measures the canvas as if it were never turned, and gets touches in the same coordinates.
+  const real=canvas.getBoundingClientRect.bind(canvas);
+  canvas.getBoundingClientRect=()=>turned?new DOMRect(0,0,canvas.clientWidth,canvas.clientHeight):real();
+  const sent=new WeakSet();
+  for(const type of ["touchstart","touchmove","touchend","touchcancel"])addEventListener(type,e=>{
+    if(!turned||sent.has(e)||e.target!=canvas)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    const box=real(),spin=list=>[...list].map(q=>{const x=q.clientY-box.top,y=box.right-q.clientX;return new Touch({identifier:q.identifier,target:canvas,clientX:x,clientY:y,pageX:x,pageY:y,screenX:x,screenY:y,force:q.force})});
+    const copy=new TouchEvent(type,{bubbles:true,cancelable:true,touches:spin(e.touches),targetTouches:spin(e.targetTouches),changedTouches:spin(e.changedTouches)});
+    sent.add(copy);canvas.dispatchEvent(copy);
+  },{capture:true,passive:false});
+}
+function open(){
+  if(!phone){load.classList.add("done");return}
+  load.classList.add("ready");note.textContent="Best played sideways";
+  document.getElementById("play").onclick=async()=>{
+    load.classList.add("done");
+    // iPhones do not allow full screen here, and play in the page instead.
+    try{await document.documentElement.requestFullscreen({navigationUI:"hide"});await screen.orientation.lock("landscape")}catch{}
+    fit();
+  };
+}
+createUnityInstance(canvas,{
+  dataUrl:"Build/Web.data.unityweb?v=202612291715",
+  frameworkUrl:"Build/Web.framework.js.unityweb?v=202612291715",
+  codeUrl:"Build/Web.wasm.unityweb?v=202612291715",
   streamingAssetsUrl:"StreamingAssets",
   companyName:"Gagamba",
   productName:"THE-GAGAMBA",
   productVersion:"1.0",
-  // Phones render at a lower density to stay smooth.
-  devicePixelRatio:Math.min(window.devicePixelRatio||1,/Mobi|Android|iPhone|iPad/.test(navigator.userAgent)?1.25:2)
-},p=>{bar.style.width=100*p+"%"}).then(()=>load.classList.add("done"))
+  // Sharp enough for small text. The game itself lowers the 3D detail on slow phones.
+  devicePixelRatio:Math.min(window.devicePixelRatio||1,2)
+},p=>{bar.style.width=100*p+"%"}).then(open)
  .catch(e=>{note.textContent="The game could not start. Update your browser or try Chrome, Edge or Firefox on a computer. "+e});
 </script>
 </body>
