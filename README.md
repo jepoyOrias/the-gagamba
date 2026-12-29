@@ -1,4 +1,4 @@
-# The Gagamba
+# GAGAMBUILD
 
 Filipino spider battles on a bamboo stick. Play in the browser: https://jepoyorias.github.io/the-gagamba/
 
