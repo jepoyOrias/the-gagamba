@@ -20,13 +20,13 @@ h1{margin:0;font-size:clamp(30px,7vw,68px);letter-spacing:.08em;font-weight:500;
 <body>
 <canvas id="unity-canvas" tabindex="-1"></canvas>
 <div id="load"><h1>THE GAGAMBA</h1><div id="track" role="progressbar" aria-label="Loading"><div id="bar"></div></div><p id="note">Loading the arena</p></div>
-<script src="Build/Web.loader.js"></script>
+<script src="Build/Web.loader.js?v=202612291413"></script>
 <script>
 const note=document.getElementById("note"),bar=document.getElementById("bar"),load=document.getElementById("load");
 createUnityInstance(document.getElementById("unity-canvas"),{
-  dataUrl:"Build/Web.data.unityweb",
-  frameworkUrl:"Build/Web.framework.js.unityweb",
-  codeUrl:"Build/Web.wasm.unityweb",
+  dataUrl:"Build/Web.data.unityweb?v=202612291413",
+  frameworkUrl:"Build/Web.framework.js.unityweb?v=202612291413",
+  codeUrl:"Build/Web.wasm.unityweb?v=202612291413",
   streamingAssetsUrl:"StreamingAssets",
   companyName:"Gagamba",
   productName:"THE-GAGAMBA",
